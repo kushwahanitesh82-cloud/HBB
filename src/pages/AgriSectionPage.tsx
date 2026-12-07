@@ -345,8 +345,29 @@ export const AgriSectionPage: React.FC<AgriSectionPageProps> = ({ sectionId }) =
               />
             </div>
 
-            <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-              <div className="w-full sm:w-64 relative shrink-0">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3 flex-wrap">
+              {subTypeOptions.length > 1 && (
+                <div className="w-full sm:w-56 relative shrink-0">
+                  <Layers className="h-4 w-4 text-[#237A43] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <select
+                    value={activeSubType}
+                    onChange={(e) => setFilterField('subType', e.target.value)}
+                    aria-label={t('agriCatalogue.filterByType')}
+                    className="w-full appearance-none rounded-2xl border border-[#DCEAD9] bg-[#FAFCF8] pl-11 pr-8 py-3 text-sm font-medium text-[#17251B] focus:border-[#237A43] focus:bg-white focus:outline-none cursor-pointer"
+                  >
+                    <option value="all">
+                      {t('agriCatalogue.allTypes')} ({allProducts.length})
+                    </option>
+                    {subTypeOptions.map((st) => (
+                      <option key={st.id} value={st.id}>
+                        {st.label} ({st.count})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              <div className="w-full sm:w-56 relative shrink-0">
                 <Filter className="h-4 w-4 text-[#237A43] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <select
                   value={activeCropTag}
@@ -383,40 +404,6 @@ export const AgriSectionPage: React.FC<AgriSectionPageProps> = ({ sectionId }) =
               </div>
             </div>
           </div>
-
-          {/* Row 2: Product Type Tabs */}
-          {subTypeOptions.length > 1 && (
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-bold text-[#68766B] mr-1">
-                {t('agriCatalogue.filterByType')}:
-              </span>
-              <button
-                type="button"
-                onClick={() => setFilterField('subType', 'all')}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
-                  activeSubType === 'all'
-                    ? 'bg-[#237A43] text-white'
-                    : 'bg-[#FAFCF8] border border-[#DCEAD9] text-[#17251B] hover:bg-[#EAF5E9]'
-                }`}
-              >
-                {t('agriCatalogue.allTypes')} ({allProducts.length})
-              </button>
-              {subTypeOptions.map((st) => (
-                <button
-                  key={st.id}
-                  type="button"
-                  onClick={() => setFilterField('subType', st.id)}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
-                    activeSubType === st.id
-                      ? 'bg-[#237A43] text-white'
-                      : 'bg-[#FAFCF8] border border-[#DCEAD9] text-[#17251B] hover:bg-[#EAF5E9]'
-                  }`}
-                >
-                  {st.label} ({st.count})
-                </button>
-              ))}
-            </div>
-          )}
 
           {/* Row 3: A-Z Alphabetical Filter */}
           <div className="pt-2 border-t border-[#EFF5EE]">
