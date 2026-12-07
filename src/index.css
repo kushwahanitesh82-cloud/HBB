@@ -1,0 +1,180 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #056035;
+  --color-primary-dark: #021A15;
+  --color-fresh: #64A64E;
+  --color-light-green: #EAF5E9;
+  --color-off-white: #FAF8F3;
+  --color-hero-cream: #F9F6EE;
+  --color-dark-text: #2B2B2B;
+  --color-secondary-text: #4F4F4F;
+  --color-accent-yellow: #F59E0B;
+  --color-lime-glow: #A3E635;
+  --font-sans: "Outfit", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: #2B2B2B;
+    background-color: #FAF8F3;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+  }
+}
+
+/* FarmX signature faint grid background */
+.bg-farmx-grid {
+  background-color: #FAF8F3;
+  background-image:
+    linear-gradient(to right, rgba(5, 96, 53, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(5, 96, 53, 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.mask-linear-fade {
+  -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes farmxScaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes farmxQuoteIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes farmxBob {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-14px);
+  }
+}
+
+@keyframes farmxWobble {
+  0%, 100% {
+    transform: translate(0px, 0px) rotate(0deg);
+  }
+  33% {
+    transform: translate(8px, -8px) rotate(2deg);
+  }
+  66% {
+    transform: translate(-6px, -4px) rotate(-2deg);
+  }
+}
+
+@keyframes marqueeScroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes marqueeScrollReverse {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeSlideUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-scale-in {
+  animation: farmxScaleIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-quote-in {
+  animation: farmxQuoteIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-bob {
+  animation: farmxBob 4.5s ease-in-out infinite;
+}
+
+.animate-wobble {
+  animation: farmxWobble 6s ease-in-out infinite;
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 35s linear infinite;
+}
+
+.animate-marquee-reverse {
+  display: flex;
+  width: max-content;
+  animation: marqueeScrollReverse 40s linear infinite;
+}
+
+.animate-marquee:hover,
+.animate-marquee-reverse:hover {
+  animation-play-state: paused;
+}
+
+.reveal-section {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-section.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #FAF8F3;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #C4D8CB;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #056035;
+}
