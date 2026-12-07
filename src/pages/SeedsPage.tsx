@@ -278,34 +278,6 @@ export const SeedsPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Quick Category Pills */}
-          <div className="mt-4 flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => handleCatSelect('all')}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
-                selectedCat === 'all'
-                  ? 'bg-[#056035] text-white'
-                  : 'bg-[#FAF8F3] border border-[#E0E0E0] text-[#2B2B2B] hover:border-[#056035]'
-              }`}
-            >
-              {t('common.all')}
-            </button>
-            {SEED_CATALOGUE_CATEGORIES.map((cat) => (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => handleCatSelect(cat.id)}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
-                  selectedCat === cat.id
-                    ? 'bg-[#056035] text-white'
-                    : 'bg-[#FAF8F3] border border-[#E0E0E0] text-[#2B2B2B] hover:border-[#056035]'
-                }`}
-              >
-                {pick(cat.name)}
-              </button>
-            ))}
-          </div>
         </div>
       </section>
 
