@@ -53,11 +53,11 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     en: 'Quality Seeds • Trusted Knowledge • Better Farming',
   },
   whatsappNumber: (import.meta.env.VITE_WHATSAPP_NUMBER as string) || '',
-  phoneDisplay: '+91 (Store Phone — Configure in Admin)',
+  phoneDisplay: '+91 (Store Phone — Placeholder)',
   email: 'contact@hindustanbijbhandar.example',
   address: {
-    hi: 'मुख्य कृषि मंडी रोड, भारत (एडमिन पैनल से अपना वास्तविक पता अपडेट करें)',
-    en: 'Main Krishi Mandi Road, India (Update your store address from Admin Panel)',
+    hi: 'मुख्य कृषि मंडी रोड, भारत (स्टोर पता — Placeholder)',
+    en: 'Main Krishi Mandi Road, India (Store Address — Placeholder)',
   },
   openingHours: {
     hi: 'सोमवार – शनिवार: सुबह 8:00 बजे से शाम 7:00 बजे तक',

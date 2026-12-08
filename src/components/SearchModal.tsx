@@ -4,6 +4,7 @@ import { ArrowRight, BookOpen, Bug, FlaskConical, Leaf, Package, Search, ShieldA
 import { useAppData } from '../context/AppDataContext';
 import { SEED_CATALOGUE } from '../data/seedCatalogueData';
 import { getMergedAgriProducts } from '../data/agriCatalogueAll';
+import { formatInr, getAgroCommercialInfo, getSeedCommercialInfo } from '../data/productPricingCatalog';
 import { useLang } from '../hooks/useLang';
 
 export const SearchModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isOpen, onClose }) => {
@@ -29,20 +30,22 @@ export const SearchModal: React.FC<{ isOpen: boolean; onClose: () => void }> = (
     const allSeeds = [...SEED_CATALOGUE, ...state.customSeeds];
     const allAgriInputs = getMergedAgriProducts(state.customAgriProducts || []);
     return {
-      agriInputs: allAgriInputs.filter((item) =>
-        matchBi(
+      agriInputs: allAgriInputs.filter((item) => {
+        const commercial = getAgroCommercialInfo(item);
+        return matchBi(
           item.name.hi,
           item.name.en,
-          `${item.activeIngredient.hi} ${item.activeIngredient.en} ${item.subTypeLabel.hi} ${item.subTypeLabel.en} ${item.targetPestsOrDiseases.hi} ${item.targetPestsOrDiseases.en}`
-        )
-      ),
-      seeds: allSeeds.filter((s) =>
-        matchBi(
+          `${commercial.brand.hi} ${commercial.brand.en} ${commercial.manufacturer} ${item.activeIngredient.hi} ${item.activeIngredient.en} ${item.subTypeLabel.hi} ${item.subTypeLabel.en} ${item.targetPestsOrDiseases.hi} ${item.targetPestsOrDiseases.en}`
+        );
+      }),
+      seeds: allSeeds.filter((s) => {
+        const commercial = getSeedCommercialInfo(s);
+        return matchBi(
           s.name.hi,
           s.name.en,
-          `${s.scientificName} ${s.category} ${s.popularVarieties.join(' ')}`
-        )
-      ),
+          `${commercial.brand.hi} ${commercial.brand.en} ${s.scientificName} ${s.category} ${s.popularVarieties.join(' ')}`
+        );
+      }),
       crops: state.crops.filter((c) =>
         matchBi(
           c.name.hi,
@@ -139,30 +142,41 @@ export const SearchModal: React.FC<{ isOpen: boolean; onClose: () => void }> = (
             <div className="space-y-5">
               {results.agriInputs.length > 0 && (
                 <div>
-                  <div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#237A43]">
-                    <FlaskConical className="h-4 w-4" />
-                    <span>{t('agriCatalogue.allSectionsTitle')} ({results.agriInputs.length})</span>
+                  <div className="mb-2 flex items-center justify-between gap-2 text-xs font-bold uppercase tracking-wider text-[#237A43]">
+                    <div className="flex items-center gap-2">
+                      <FlaskConical className="h-4 w-4" />
+                      <span>{t('agriCatalogue.allSectionsTitle')} ({results.agriInputs.length})</span>
+                    </div>
+                    <Link to="/products" onClick={onClose} className="text-[11px] underline">
+                      {t('common.viewAll')}
+                    </Link>
                   </div>
                   <div className="grid sm:grid-cols-2 gap-2">
-                    {results.agriInputs.slice(0, 8).map((item) => (
-                      <Link
-                        key={item.id}
-                        to={`/product/${item.slug}`}
-                        onClick={onClose}
-                        className="flex items-center gap-3 rounded-xl border border-[#E8EFE7] p-2.5 hover:border-[#237A43] hover:bg-[#FAFCF8]"
-                      >
-                        <img
-                          src={item.image}
-                          alt={pick(item.altText)}
-                          className="h-10 w-14 rounded-lg object-cover shrink-0"
-                        />
-                        <div className="min-w-0 flex-1">
-                          <div className="text-sm font-semibold text-[#17251B] truncate">{pick(item.name)}</div>
-                          <div className="text-xs text-[#68766B] truncate">{pick(item.activeIngredient)}</div>
-                        </div>
-                        <ArrowRight className="h-4 w-4 text-[#237A43] shrink-0" />
-                      </Link>
-                    ))}
+                    {results.agriInputs.slice(0, 8).map((item) => {
+                      const info = getAgroCommercialInfo(item);
+                      const pack = info.packVariants[0];
+                      return (
+                        <Link
+                          key={item.id}
+                          to={`/product/${item.slug}`}
+                          onClick={onClose}
+                          className="flex items-center gap-3 rounded-xl border border-[#E8EFE7] p-2.5 hover:border-[#237A43] hover:bg-[#FAFCF8]"
+                        >
+                          <img
+                            src={item.image}
+                            alt={pick(item.altText)}
+                            className="h-10 w-14 rounded-lg object-cover shrink-0"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div className="text-sm font-semibold text-[#17251B] truncate">{pick(item.name)}</div>
+                            <div className="text-[11px] text-[#056035] font-semibold truncate">
+                              {pick(info.brand)} • {pack ? `${formatInr(pack.estimatedInr)} / ${pack.size}` : ''}
+                            </div>
+                          </div>
+                          <ArrowRight className="h-4 w-4 text-[#237A43] shrink-0" />
+                        </Link>
+                      );
+                    })}
                   </div>
                 </div>
               )}
@@ -174,25 +188,31 @@ export const SearchModal: React.FC<{ isOpen: boolean; onClose: () => void }> = (
                     <span>{t('nav.seeds')} ({results.seeds.length})</span>
                   </div>
                   <div className="grid sm:grid-cols-2 gap-2">
-                    {results.seeds.slice(0, 6).map((s) => (
-                      <Link
-                        key={s.id}
-                        to={`/seeds/${s.slug}`}
-                        onClick={onClose}
-                        className="flex items-center gap-3 rounded-xl border border-[#E8EFE7] p-2.5 hover:border-[#237A43] hover:bg-[#FAFCF8]"
-                      >
-                        <img
-                          src={s.image}
-                          alt={pick(s.altText)}
-                          className="h-10 w-14 rounded-lg object-cover shrink-0"
-                        />
-                        <div className="min-w-0 flex-1">
-                          <div className="text-sm font-semibold text-[#17251B] truncate">{pick(s.name)}</div>
-                          <div className="text-xs text-[#68766B] truncate">{pick(s.shortSummary)}</div>
-                        </div>
-                        <ArrowRight className="h-4 w-4 text-[#237A43] shrink-0" />
-                      </Link>
-                    ))}
+                    {results.seeds.slice(0, 6).map((s) => {
+                      const info = getSeedCommercialInfo(s);
+                      const pack = info.packVariants[0];
+                      return (
+                        <Link
+                          key={s.id}
+                          to={`/seeds/${s.slug}`}
+                          onClick={onClose}
+                          className="flex items-center gap-3 rounded-xl border border-[#E8EFE7] p-2.5 hover:border-[#237A43] hover:bg-[#FAFCF8]"
+                        >
+                          <img
+                            src={s.image}
+                            alt={pick(s.altText)}
+                            className="h-10 w-14 rounded-lg object-cover shrink-0"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div className="text-sm font-semibold text-[#17251B] truncate">{pick(s.name)}</div>
+                            <div className="text-[11px] text-[#056035] font-semibold truncate">
+                              {pick(info.brand)} • {pack ? `${formatInr(pack.estimatedInr)} / ${pack.size}` : ''}
+                            </div>
+                          </div>
+                          <ArrowRight className="h-4 w-4 text-[#237A43] shrink-0" />
+                        </Link>
+                      );
+                    })}
                   </div>
                 </div>
               )}

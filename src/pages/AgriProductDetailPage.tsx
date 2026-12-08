@@ -1,17 +1,20 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   AlertTriangle,
   Archive,
   ArrowLeft,
+  ArrowRight,
+  Building2,
   CheckCircle2,
   ChevronDown,
   Clock,
   FlaskConical,
   HelpCircle,
+  IndianRupee,
   Info,
   Layers,
-  MessageCircle,
+  PackageCheck,
   ShieldAlert,
   ShieldCheck,
   Sprout,
@@ -19,22 +22,51 @@ import {
   Wrench,
 } from 'lucide-react';
 import { useAppData } from '../context/AppDataContext';
-import { useWhatsApp } from '../context/WhatsAppContext';
-import { AGRI_SECTIONS_MAP, findAgriProductBySlug, getProductsBySection } from '../data/agriCatalogueAll';
+import {
+  AGRI_SECTIONS_MAP,
+  findAgriProductBySlug,
+  getMergedAgriProducts,
+  getProductsBySection,
+} from '../data/agriCatalogueAll';
+import {
+  PRICE_ESTIMATE_NOTICE,
+  formatInr,
+  getAgroCommercialInfo,
+} from '../data/productPricingCatalog';
 import { useLang } from '../hooks/useLang';
 
 export const AgriProductDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const { state } = useAppData();
-  const { openProductEnquiry } = useWhatsApp();
   const { lang, t, pick, pickList } = useLang();
 
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [activeImgIdx, setActiveImgIdx] = useState(0);
+  const [packState, setPackState] = useState<{ slug: string; idx: number }>({
+    slug: slug || '',
+    idx: 0,
+  });
 
   const product = slug ? findAgriProductBySlug(slug, state.customAgriProducts || []) : undefined;
+  const commercial = useMemo(
+    () => (product ? getAgroCommercialInfo(product) : null),
+    [product]
+  );
 
-  if (!product) {
+  const crossCropRelated = useMemo(() => {
+    if (!product) return [];
+    const allItems = getMergedAgriProducts(state.customAgriProducts || []);
+    return allItems
+      .filter(
+        (p) =>
+          p.slug !== product.slug &&
+          p.section !== product.section &&
+          p.cropTags.some((tag) => product.cropTags.includes(tag))
+      )
+      .slice(0, 4);
+  }, [product, state.customAgriProducts]);
+
+  if (!product || !commercial) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-20 text-center">
         <AlertTriangle className="mx-auto h-12 w-12 text-[#D97706]" />
@@ -59,8 +91,8 @@ export const AgriProductDetailPage: React.FC = () => {
 
   const gallery = product.galleryImages.length > 0 ? product.galleryImages : [product.image];
   const currentImg = gallery[activeImgIdx] || product.image;
-
-  const enquiryText = `${t('agriCatalogue.enquiryMessagePrefix')}\n• ${product.name.en} (${product.name.hi})\n• ${pick(product.activeIngredient)}`;
+  const activePackIdx = packState.slug === product.slug ? packState.idx : 0;
+  const activePack = commercial.packVariants[activePackIdx] ?? commercial.packVariants[0];
 
   return (
     <div className="bg-[#FAFCF8] min-h-screen pb-16">
@@ -164,6 +196,67 @@ export const AgriProductDetailPage: React.FC = () => {
               </p>
             </div>
 
+            {/* Brand, Manufacturer, Formulation & Interactive Packaging/Price */}
+            <div className="rounded-2xl border border-[#DCEAD9] bg-[#FAF8F3] p-4 space-y-3.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <span className="font-bold uppercase tracking-wider text-[#68766B]">
+                    {t('common.brandLabel')}
+                  </span>
+                  <div className="mt-0.5 flex items-center gap-1.5 font-display text-sm font-extrabold text-[#056035]">
+                    <Building2 className="h-4 w-4 shrink-0" />
+                    <span>{pick(commercial.brand)}</span>
+                  </div>
+                </div>
+                <div>
+                  <span className="font-bold uppercase tracking-wider text-[#68766B]">
+                    {t('common.formulationLabel')}
+                  </span>
+                  <div className="mt-0.5 text-sm font-bold text-[#2B2B2B]">
+                    {pick(commercial.formulation)}
+                  </div>
+                </div>
+              </div>
+
+              <div className="pt-3 border-t border-[#E5EFE4] flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#68766B]">
+                    {t('agriCatalogue.detailFields.packAndPrice')}
+                  </div>
+                  <div className="mt-1 flex items-center gap-1 font-display text-2xl font-extrabold text-[#056035]">
+                    <IndianRupee className="h-5 w-5 shrink-0" />
+                    <span>{activePack ? formatInr(activePack.estimatedInr).replace('₹', '') : '—'}</span>
+                    <span className="ml-1.5 rounded-full bg-white border border-[#DCEAD9] px-2.5 py-0.5 text-xs font-bold text-[#2B2B2B]">
+                      / {activePack?.size}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-1.5">
+                  {commercial.packVariants.map((pv, idx) => (
+                    <button
+                      key={pv.size}
+                      type="button"
+                      onClick={() => setPackState({ slug: product.slug, idx })}
+                      className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
+                        idx === activePackIdx
+                          ? 'bg-[#056035] text-white shadow-xs'
+                          : 'bg-white border border-[#DCEAD9] text-[#2B2B2B] hover:border-[#056035]'
+                      }`}
+                    >
+                      <PackageCheck className="h-3.5 w-3.5" />
+                      <span>{pv.size}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <p className="text-[11px] text-[#68766B] flex items-center gap-1.5">
+                <Info className="h-3.5 w-3.5 text-[#056035] shrink-0" />
+                <span>{pick(PRICE_ESTIMATE_NOTICE)}</span>
+              </p>
+            </div>
+
             {/* Active Ingredient Box */}
             <div className="rounded-2xl bg-[#EAF5E9]/70 border border-[#CFE4CE] p-4 flex items-start gap-3">
               <FlaskConical className="h-5 w-5 shrink-0 text-[#237A43] mt-0.5" />
@@ -216,20 +309,20 @@ export const AgriProductDetailPage: React.FC = () => {
               </div>
             </div>
 
-            {/* WhatsApp Order / Enquiry CTA */}
+            {/* Navigation CTA */}
             <div className="pt-2 flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={() => openProductEnquiry(`${product.name.en} (${product.name.hi})`, enquiryText)}
-                className="inline-flex items-center gap-2 rounded-full bg-[#237A43] px-6 py-3.5 text-sm font-bold text-white shadow-sm hover:bg-[#164B30] transition-colors cursor-pointer"
+              <Link
+                to="/products"
+                className="inline-flex items-center gap-2 rounded-full bg-[#056035] px-6 py-3 text-sm font-bold text-white shadow-sm hover:bg-[#064B2E] transition-colors"
               >
-                <MessageCircle className="h-4 w-4" />
-                <span>{t('agriCatalogue.whatsappEnquiry')}</span>
-              </button>
+                <span>{t('agriCatalogue.allSectionsTitle')}</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
               <Link
                 to={sectionMeta.route}
-                className="inline-flex items-center gap-2 rounded-full border border-[#DCEAD9] bg-[#FAFCF8] px-5 py-3.5 text-sm font-bold text-[#17251B] hover:bg-[#EAF5E9] transition-colors"
+                className="inline-flex items-center gap-2 rounded-full border border-[#DCEAD9] bg-[#FAFCF8] px-5 py-3 text-sm font-bold text-[#17251B] hover:bg-[#EAF5E9] transition-colors"
               >
+                <ArrowLeft className="h-4 w-4" />
                 <span>{t('agriCatalogue.backToSection')}</span>
               </Link>
             </div>
@@ -395,6 +488,48 @@ export const AgriProductDetailPage: React.FC = () => {
                   </div>
                 </Link>
               ))}
+            </div>
+          </div>
+        )}
+
+        {/* Products for Same Crops across other sections */}
+        {crossCropRelated.length > 0 && (
+          <div className="mt-10">
+            <h2 className="font-display text-xl font-extrabold text-[#17251B]">
+              {t('agriCatalogue.sameCropProducts')}
+            </h2>
+            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {crossCropRelated.map((rel) => {
+                const relInfo = getAgroCommercialInfo(rel);
+                const relMin = relInfo.packVariants[0];
+                return (
+                  <Link
+                    key={rel.id}
+                    to={`/product/${rel.slug}`}
+                    className="group rounded-2xl border border-[#DCEAD9] bg-white p-3 hover:border-[#056035] hover:shadow-md transition-all"
+                  >
+                    <div className="aspect-[3/2] overflow-hidden rounded-xl bg-[#F5F9F5]">
+                      <img
+                        src={rel.image}
+                        alt={pick(rel.altText)}
+                        className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        loading="lazy"
+                      />
+                    </div>
+                    <div className="mt-2 text-[10px] font-bold text-[#056035]">
+                      {pick(AGRI_SECTIONS_MAP[rel.section].shortName)} • {pick(relInfo.brand)}
+                    </div>
+                    <div className="mt-0.5 font-display text-sm font-bold text-[#17251B] group-hover:text-[#056035]">
+                      {pick(rel.name)}
+                    </div>
+                    {relMin && (
+                      <div className="mt-1 text-xs font-extrabold text-[#056035]">
+                        {formatInr(relMin.estimatedInr)} / {relMin.size}
+                      </div>
+                    )}
+                  </Link>
+                );
+              })}
             </div>
           </div>
         )}

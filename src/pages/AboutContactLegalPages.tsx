@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { CheckCircle2, Clock, Mail, MapPin, MessageCircle, Phone, Send, ShieldCheck, Sprout } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ArrowRight, CheckCircle2, Clock, Mail, MapPin, MessageCircle, Phone, Send, ShieldCheck, Sprout, Store } from 'lucide-react';
 import { useAppData } from '../context/AppDataContext';
 import { useWhatsApp } from '../context/WhatsAppContext';
 import { useLang } from '../hooks/useLang';
@@ -9,50 +9,123 @@ export const AboutPage: React.FC = () => {
   const { t, lang } = useLang();
   const pillars = t('aboutPage.pillars', { returnObjects: true }) as Array<{ title: string; desc: string }>;
 
+  const storeCategories = [
+    { to: '/seeds', title: lang === 'hi' ? 'बीज कैटलॉग' : 'Seeds Catalogue' },
+    { to: '/fertilizers', title: lang === 'hi' ? 'उर्वरक (खाद)' : 'Fertilizers' },
+    { to: '/insecticides', title: lang === 'hi' ? 'कीटनाशक' : 'Insecticides' },
+    { to: '/fungicides', title: lang === 'hi' ? 'फफूंदनाशक' : 'Fungicides' },
+    { to: '/herbicides', title: lang === 'hi' ? 'खरपतवारनाशक' : 'Herbicides' },
+    { to: '/organic', title: lang === 'hi' ? 'जैविक उत्पाद' : 'Organic Products' },
+    { to: '/biofertilizers', title: lang === 'hi' ? 'जैव उर्वरक' : 'Bio Fertilizers' },
+    { to: '/plant-growth-regulators', title: lang === 'hi' ? 'प्लांट ग्रोथ रेगुलेटर' : 'Plant Growth Regulators' },
+  ];
+
   return (
-    <div className="bg-[#FAFCF8] min-h-screen">
+    <div className="bg-[#FAF8F3] min-h-screen">
       <section className="bg-white border-b border-[#E5EFE4] py-14">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 text-center">
-          <div className="inline-flex items-center gap-2 rounded-full bg-[#EAF5E9] px-3.5 py-1 text-xs font-semibold text-[#164B30]">
-            <Sprout className="h-3.5 w-3.5 text-[#237A43]" />
+          <div className="inline-flex items-center gap-2 rounded-full bg-[#EAF5ED] px-3.5 py-1 text-xs font-semibold text-[#056035]">
+            <Sprout className="h-3.5 w-3.5 text-[#056035]" />
             <span>{t('brand.name')}</span>
           </div>
-          <h1 className="mt-4 font-display text-3xl sm:text-4xl font-extrabold text-[#17251B]">
+          <h1 className="mt-4 font-display text-3xl sm:text-4xl font-extrabold text-[#2B2B2B]">
             {t('aboutPage.title')}
           </h1>
-          <p className="mt-3 text-base text-[#68766B] max-w-2xl mx-auto">{t('aboutPage.subtitle')}</p>
+          <p className="mt-3 text-base text-[#4F4F4F] max-w-2xl mx-auto">{t('aboutPage.subtitle')}</p>
         </div>
       </section>
 
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 space-y-12">
+        {/* Business Introduction & About the Store */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center rounded-3xl border border-[#DCEAD9] bg-white p-6 sm:p-10 shadow-xs">
           <div className="lg:col-span-6 space-y-4">
-            <h2 className="font-display text-2xl font-bold text-[#164B30]">{t('aboutPage.missionTitle')}</h2>
-            <p className="text-sm sm:text-base leading-relaxed text-[#17251B]">{t('aboutPage.missionText')}</p>
+            <div className="inline-flex items-center gap-2 rounded-full bg-[#EAF5ED] px-3 py-1 text-xs font-bold text-[#056035]">
+              <Store className="h-3.5 w-3.5" />
+              <span>{lang === 'hi' ? 'व्यापार परिचय एवं कृषि केंद्र' : 'About the Store'}</span>
+            </div>
+            <h2 className="font-display text-2xl font-bold text-[#056035]">{t('aboutPage.missionTitle')}</h2>
+            <p className="text-sm sm:text-base leading-relaxed text-[#2B2B2B]">{t('aboutPage.missionText')}</p>
+            <p className="text-xs sm:text-sm leading-relaxed text-[#4F4F4F]">
+              {lang === 'hi'
+                ? 'हिन्दुस्तान बीज भंडार किसानों को सही उत्पाद चुनने, लेबल की जानकारी समझने और फसल-विशिष्ट खेती ज्ञान प्रदान करने के लिए समर्पित है।'
+                : 'HINDUSTAN BIJ BHANDAR is dedicated to helping farmers compare agricultural inputs, verify packaging & label details, and access crop-specific cultivation knowledge.'}
+            </p>
             <p className="text-xs leading-relaxed text-[#68766B]">{t('common.icarkvkNotice')}</p>
           </div>
           <div className="lg:col-span-6">
             <img
               src="/images/real/harvest-storage.jpg"
               alt={lang === 'hi' ? 'भारतीय किसान' : 'Indian farming'}
-              className="rounded-2xl border border-[#E5EFE4] w-full h-64 object-cover"
+              className="rounded-2xl border border-[#E5EFE4] w-full h-72 object-cover"
             />
           </div>
         </div>
 
+        {/* 8 Product Categories */}
+        <div className="rounded-3xl border border-[#DCEAD9] bg-white p-6 sm:p-8 shadow-xs">
+          <h2 className="font-display text-2xl font-bold text-[#2B2B2B]">
+            {lang === 'hi' ? 'हमारी मुख्य उत्पाद श्रेणियाँ' : 'Our Core Product Categories'}
+          </h2>
+          <p className="mt-1.5 text-sm text-[#4F4F4F]">
+            {lang === 'hi'
+              ? 'किसानों की सभी आवश्यकताओं के लिए 8 प्रमुख कृषि श्रेणियों की संपूर्ण जानकारी।'
+              : 'Structured technical information across 8 essential agricultural product categories.'}
+          </p>
+          <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            {storeCategories.map((cat) => (
+              <Link
+                key={cat.to + cat.title}
+                to={cat.to}
+                className="flex items-center justify-between rounded-2xl border border-[#E5EFE4] bg-[#FAF8F3] px-4 py-3.5 text-sm font-bold text-[#2B2B2B] hover:border-[#056035] hover:bg-[#EAF5ED] hover:text-[#056035] transition-colors"
+              >
+                <span>{cat.title}</span>
+                <ArrowRight className="h-4 w-4 shrink-0" />
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        {/* Our Purpose & Commitment to Farmers */}
         <div>
-          <h2 className="font-display text-2xl font-bold text-[#17251B] text-center">
+          <h2 className="font-display text-2xl font-bold text-[#2B2B2B] text-center">
             {t('aboutPage.pillarsTitle')}
           </h2>
           <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
             {Array.isArray(pillars) &&
               pillars.map((p) => (
                 <div key={p.title} className="rounded-3xl border border-[#DCEAD9] bg-white p-6 shadow-xs">
-                  <ShieldCheck className="h-7 w-7 text-[#237A43]" />
-                  <h3 className="mt-4 font-display text-lg font-bold text-[#17251B]">{p.title}</h3>
-                  <p className="mt-2 text-sm text-[#68766B] leading-relaxed">{p.desc}</p>
+                  <ShieldCheck className="h-7 w-7 text-[#056035]" />
+                  <h3 className="mt-4 font-display text-lg font-bold text-[#2B2B2B]">{p.title}</h3>
+                  <p className="mt-2 text-sm text-[#4F4F4F] leading-relaxed">{p.desc}</p>
                 </div>
               ))}
+          </div>
+        </div>
+
+        {/* Contact Information & Store Address Placeholder */}
+        <div className="rounded-3xl border border-[#DCEAD9] bg-[#EAF5ED]/60 p-6 sm:p-8">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="space-y-2 max-w-2xl">
+              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#056035]">
+                <MapPin className="h-4 w-4" />
+                <span>{lang === 'hi' ? 'संपर्क जानकारी व स्टोर पता' : 'Contact Info & Store Address'}</span>
+              </div>
+              <h3 className="font-display text-xl font-bold text-[#2B2B2B]">
+                {t('brand.name')}
+              </h3>
+              <p className="text-sm text-[#4F4F4F] leading-relaxed">
+                {lang === 'hi'
+                  ? 'स्टोर का सटीक पता, खुलने का समय और मोबाइल नंबर यहाँ अद्यतन करने के लिए तैयार स्थान (Placeholder) के रूप में रखा गया है। सत्यापित क्षेत्र-विशिष्ट सलाह के लिए कृपया निकटतम कृषि विज्ञान केंद्र (KVK) से संपर्क करें।'
+                  : 'Verified store street address, business hours, and telephone details will be updated directly here (Contact / Store Address Placeholder). For location-specific agronomy recommendations, consult your district KVK.'}
+              </p>
+            </div>
+            <Link
+              to="/contact"
+              className="inline-flex items-center gap-2 rounded-full bg-[#056035] px-6 py-3 text-xs font-bold text-white hover:bg-[#064B2E] transition-colors shrink-0"
+            >
+              <span>{t('nav.contact')}</span>
+              <ArrowRight className="h-4 w-4" />
+            </Link>
           </div>
         </div>
       </div>

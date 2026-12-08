@@ -3,20 +3,32 @@ import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
   ArrowRight,
+  ArrowUpDown,
+  Building2,
   CheckCircle2,
   Filter,
   FlaskConical,
+  IndianRupee,
   Info,
   Layers,
-  MessageCircle,
+  PackageCheck,
   RotateCcw,
   Search,
   ShieldAlert,
   Sprout,
 } from 'lucide-react';
 import { useAppData } from '../context/AppDataContext';
-import { useWhatsApp } from '../context/WhatsAppContext';
 import { AGRI_SECTIONS_MAP, AGRI_SECTIONS_META, getProductsBySection } from '../data/agriCatalogueAll';
+import {
+  PRICE_ESTIMATE_NOTICE,
+  formatInr,
+  getAgroCommercialInfo,
+  matchesPackCategory,
+  matchesPriceRange,
+  type PackSizeFilter,
+  type PriceRangeFilter,
+  type ProductSortOption,
+} from '../data/productPricingCatalog';
 import { useLang } from '../hooks/useLang';
 import type { AgriCatalogueProduct, AgriSectionId } from '../types/agriculture';
 
@@ -55,12 +67,12 @@ const AgriProductCard: React.FC<{ product: AgriCatalogueProduct; sectionShortNam
   sectionShortName,
 }) => {
   const { lang, t, pick } = useLang();
-  const { openProductEnquiry } = useWhatsApp();
+  const [packIdx, setPackIdx] = useState(0);
 
   const primaryTitle = lang === 'hi' ? product.name.hi : product.name.en;
   const secondaryTitle = lang === 'hi' ? product.name.en : product.name.hi;
-
-  const enquiryText = `${t('agriCatalogue.enquiryMessagePrefix')}\n• ${product.name.en} / ${product.name.hi}\n• ${pick(product.subTypeLabel)}`;
+  const commercial = useMemo(() => getAgroCommercialInfo(product), [product]);
+  const activePack = commercial.packVariants[packIdx] ?? commercial.packVariants[0];
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-[1.75rem] border border-[#DCEAD9] bg-white p-2.5 shadow-xs transition-all duration-300 hover:-translate-y-1.5 hover:border-[#237A43]/60 hover:shadow-xl">
@@ -85,7 +97,12 @@ const AgriProductCard: React.FC<{ product: AgriCatalogueProduct; sectionShortNam
       </Link>
 
       <div className="flex flex-1 flex-col p-3.5 pt-4">
-        <Link to={`/product/${product.slug}`}>
+        <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#056035]">
+          <Building2 className="h-3.5 w-3.5 shrink-0" />
+          <span className="truncate">{pick(commercial.brand)}</span>
+        </div>
+
+        <Link to={`/product/${product.slug}`} className="mt-1">
           <h3 className="font-display text-base font-extrabold text-[#17251B] group-hover:text-[#237A43] transition-colors leading-snug">
             {primaryTitle}
           </h3>
@@ -98,13 +115,8 @@ const AgriProductCard: React.FC<{ product: AgriCatalogueProduct; sectionShortNam
           <span className="font-medium line-clamp-1">{pick(product.activeIngredient)}</span>
         </div>
 
-        {/* Short description */}
-        <p className="mt-2.5 text-xs leading-relaxed text-[#4F5D52] line-clamp-2 flex-1">
-          {pick(product.shortDescription)}
-        </p>
-
         {/* Suitable crops */}
-        <div className="mt-2.5 flex items-start gap-1.5 text-[11px] text-[#3E4F41]">
+        <div className="mt-2.5 flex items-start gap-1.5 text-[11px] text-[#3E4F41] flex-1">
           <Sprout className="h-3.5 w-3.5 shrink-0 text-[#237A43] mt-0.5" />
           <span className="line-clamp-2">
             <strong className="font-semibold text-[#164B30]">{t('agriCatalogue.suitableCrops')}: </strong>
@@ -112,24 +124,53 @@ const AgriProductCard: React.FC<{ product: AgriCatalogueProduct; sectionShortNam
           </span>
         </div>
 
-        {/* Card Action Buttons */}
-        <div className="mt-4 pt-3 border-t border-[#EDF4EC] flex items-center justify-between gap-2">
+        {/* Price & Packaging */}
+        <div className="mt-3 pt-2.5 border-t border-[#EDF4EC] flex items-center justify-between gap-2">
+          <div>
+            <div className="text-[10px] font-bold uppercase tracking-wider text-[#68766B]">
+              {t('common.estPriceShort')}
+            </div>
+            <div className="flex items-center gap-0.5 font-display text-base font-extrabold text-[#056035]">
+              <IndianRupee className="h-3.5 w-3.5 shrink-0" />
+              <span>{activePack ? formatInr(activePack.estimatedInr).replace('₹', '') : '—'}</span>
+            </div>
+          </div>
+          {activePack && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#FAF8F3] border border-[#DCEAD9] px-2.5 py-1 text-[11px] font-bold text-[#17251B]">
+              <PackageCheck className="h-3 w-3 text-[#237A43]" />
+              {activePack.size}
+            </span>
+          )}
+        </div>
+
+        {commercial.packVariants.length > 1 && (
+          <div className="mt-2 flex flex-wrap gap-1">
+            {commercial.packVariants.map((pv, idx) => (
+              <button
+                key={pv.size}
+                type="button"
+                onClick={() => setPackIdx(idx)}
+                className={`rounded-full px-2 py-0.5 text-[10px] font-bold transition-colors cursor-pointer ${
+                  idx === packIdx
+                    ? 'bg-[#056035] text-white'
+                    : 'border border-[#DCEAD9] bg-[#FAFCF8] text-[#4F5D52] hover:border-[#056035]'
+                }`}
+              >
+                {pv.size}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* View Details Button (Non-ecommerce Catalogue) */}
+        <div className="mt-3.5 pt-2.5 border-t border-[#EDF4EC]">
           <Link
             to={`/product/${product.slug}`}
-            className="inline-flex flex-1 min-w-0 items-center justify-center gap-1 rounded-full bg-[#EAF5E9] px-3 py-2 text-[11px] font-bold text-[#164B30] hover:bg-[#237A43] hover:text-white transition-colors whitespace-nowrap"
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#056035] px-4 py-2 text-xs font-bold text-white hover:bg-[#064B2E] transition-colors"
           >
-            <span className="truncate">{t('agriCatalogue.viewProductInfo')}</span>
-            <ArrowRight className="h-3.5 w-3.5 shrink-0 transition-transform group-hover:translate-x-0.5" />
+            <span>{t('common.viewDetails')}</span>
+            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
           </Link>
-          <button
-            type="button"
-            onClick={() => openProductEnquiry(`${product.name.en} (${product.name.hi})`, enquiryText)}
-            title={t('agriCatalogue.whatsappEnquiry')}
-            className="inline-flex items-center gap-1 rounded-full bg-[#237A43] px-3 py-2 text-[11px] font-bold text-white hover:bg-[#164B30] transition-colors cursor-pointer shrink-0 whitespace-nowrap"
-          >
-            <MessageCircle className="h-3.5 w-3.5" />
-            <span>{lang === 'hi' ? 'व्हाट्सऐप' : 'WhatsApp'}</span>
-          </button>
         </div>
       </div>
     </article>
@@ -145,6 +186,10 @@ interface FilterState {
   query: string;
   subType: string;
   cropTag: string;
+  brand: string;
+  priceRange: PriceRangeFilter;
+  packSize: PackSizeFilter;
+  sortBy: ProductSortOption;
   letter: string;
 }
 
@@ -157,14 +202,23 @@ export const AgriSectionPage: React.FC<AgriSectionPageProps> = ({ sectionId }) =
     query: '',
     subType: 'all',
     cropTag: 'all',
+    brand: 'all',
+    priceRange: 'all',
+    packSize: 'all',
+    sortBy: 'default',
     letter: 'all',
   });
 
   // Derive active filter values reset automatically whenever sectionId changes via route
-  const activeQuery = filters.sectionId === sectionId ? filters.query : '';
-  const activeSubType = filters.sectionId === sectionId ? filters.subType : 'all';
-  const activeCropTag = filters.sectionId === sectionId ? filters.cropTag : 'all';
-  const activeLetter = filters.sectionId === sectionId ? filters.letter : 'all';
+  const isSameSec = filters.sectionId === sectionId;
+  const activeQuery = isSameSec ? filters.query : '';
+  const activeSubType = isSameSec ? filters.subType : 'all';
+  const activeCropTag = isSameSec ? filters.cropTag : 'all';
+  const activeBrand = isSameSec ? filters.brand : 'all';
+  const activePriceRange = isSameSec ? filters.priceRange : 'all';
+  const activePackSize = isSameSec ? filters.packSize : 'all';
+  const activeSortBy = isSameSec ? filters.sortBy : 'default';
+  const activeLetter = isSameSec ? filters.letter : 'all';
 
   const setFilterField = <K extends keyof Omit<FilterState, 'sectionId'>>(
     key: K,
@@ -175,6 +229,10 @@ export const AgriSectionPage: React.FC<AgriSectionPageProps> = ({ sectionId }) =
       query: prev.sectionId === sectionId ? prev.query : '',
       subType: prev.sectionId === sectionId ? prev.subType : 'all',
       cropTag: prev.sectionId === sectionId ? prev.cropTag : 'all',
+      brand: prev.sectionId === sectionId ? prev.brand : 'all',
+      priceRange: prev.sectionId === sectionId ? prev.priceRange : 'all',
+      packSize: prev.sectionId === sectionId ? prev.packSize : 'all',
+      sortBy: prev.sectionId === sectionId ? prev.sortBy : 'default',
       letter: prev.sectionId === sectionId ? prev.letter : 'all',
       [key]: value,
     }));
@@ -186,6 +244,10 @@ export const AgriSectionPage: React.FC<AgriSectionPageProps> = ({ sectionId }) =
       query: '',
       subType: 'all',
       cropTag: 'all',
+      brand: 'all',
+      priceRange: 'all',
+      packSize: 'all',
+      sortBy: 'default',
       letter: 'all',
     });
   };
@@ -221,6 +283,16 @@ export const AgriSectionPage: React.FC<AgriSectionPageProps> = ({ sectionId }) =
     return Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
   }, [allProducts]);
 
+  // Distinct brands for filter dropdown
+  const availableBrands = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const p of allProducts) {
+      const info = getAgroCommercialInfo(p);
+      map.set(info.brand.en, pick(info.brand));
+    }
+    return Array.from(map.entries()).sort((a, b) => a[1].localeCompare(b[1]));
+  }, [allProducts, pick]);
+
   // Available A-Z initials in this section
   const availableLetters = useMemo(() => {
     const set = new Set<string>();
@@ -232,14 +304,25 @@ export const AgriSectionPage: React.FC<AgriSectionPageProps> = ({ sectionId }) =
 
   const filteredProducts = useMemo(() => {
     const q = activeQuery.trim().toLowerCase();
-    return allProducts.filter((p) => {
+    const list = allProducts.filter((p) => {
       if (activeSubType !== 'all' && p.subType !== activeSubType) return false;
       if (activeCropTag !== 'all' && !p.cropTags.includes(activeCropTag)) return false;
       if (activeLetter !== 'all' && getInitialKey(p.name.en) !== activeLetter) return false;
+
+      const info = getAgroCommercialInfo(p);
+      const minInr = Math.min(...info.packVariants.map((v) => v.estimatedInr));
+
+      if (activeBrand !== 'all' && info.brand.en !== activeBrand) return false;
+      if (!matchesPriceRange(minInr, activePriceRange)) return false;
+      if (!matchesPackCategory(info.packVariants, activePackSize)) return false;
+
       if (!q) return true;
       const haystack = [
         p.name.en,
         p.name.hi,
+        info.brand.en,
+        info.brand.hi,
+        info.manufacturer,
         p.activeIngredient.en,
         p.activeIngredient.hi,
         p.subTypeLabel.en,
@@ -253,7 +336,32 @@ export const AgriSectionPage: React.FC<AgriSectionPageProps> = ({ sectionId }) =
         .toLowerCase();
       return haystack.includes(q);
     });
-  }, [allProducts, activeQuery, activeSubType, activeCropTag, activeLetter]);
+
+    if (activeSortBy === 'default') return list;
+    return [...list].sort((a, b) => {
+      const aInfo = getAgroCommercialInfo(a);
+      const bInfo = getAgroCommercialInfo(b);
+      const aMin = Math.min(...aInfo.packVariants.map((v) => v.estimatedInr));
+      const bMin = Math.min(...bInfo.packVariants.map((v) => v.estimatedInr));
+      if (activeSortBy === 'price-asc') return aMin - bMin;
+      if (activeSortBy === 'price-desc') return bMin - aMin;
+      const aName = lang === 'hi' ? a.name.hi : a.name.en;
+      const bName = lang === 'hi' ? b.name.hi : b.name.en;
+      if (activeSortBy === 'name-desc') return bName.localeCompare(aName);
+      return aName.localeCompare(bName);
+    });
+  }, [
+    allProducts,
+    activeQuery,
+    activeSubType,
+    activeCropTag,
+    activeBrand,
+    activePriceRange,
+    activePackSize,
+    activeSortBy,
+    activeLetter,
+    lang,
+  ]);
 
   // Optional Soil-Test Nutrient Reference panel preserved on Fertilizers page
   const [refSlug, setRefSlug] = useState<string>(state.fertilizers[0]?.slug || '');
@@ -263,6 +371,10 @@ export const AgriSectionPage: React.FC<AgriSectionPageProps> = ({ sectionId }) =
     activeQuery.trim() !== '' ||
     activeSubType !== 'all' ||
     activeCropTag !== 'all' ||
+    activeBrand !== 'all' ||
+    activePriceRange !== 'all' ||
+    activePackSize !== 'all' ||
+    activeSortBy !== 'default' ||
     activeLetter !== 'all';
 
   return (
@@ -405,6 +517,73 @@ export const AgriSectionPage: React.FC<AgriSectionPageProps> = ({ sectionId }) =
             </div>
           </div>
 
+          {/* Row 2: Brand, Price Range, Pack Size & Sorting */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-[#EFF5EE]">
+            <div className="relative">
+              <Building2 className="h-4 w-4 text-[#237A43] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <select
+                value={activeBrand}
+                onChange={(e) => setFilterField('brand', e.target.value)}
+                aria-label={t('agriCatalogue.allBrands')}
+                className="w-full appearance-none rounded-2xl border border-[#DCEAD9] bg-[#FAFCF8] pl-11 pr-8 py-2.5 text-xs font-semibold text-[#17251B] focus:border-[#237A43] focus:bg-white focus:outline-none cursor-pointer"
+              >
+                <option value="all">{t('agriCatalogue.allBrands')}</option>
+                {availableBrands.map(([key, label]) => (
+                  <option key={key} value={key}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="relative">
+              <IndianRupee className="h-4 w-4 text-[#237A43] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <select
+                value={activePriceRange}
+                onChange={(e) => setFilterField('priceRange', e.target.value as PriceRangeFilter)}
+                aria-label={t('agriCatalogue.allPrices')}
+                className="w-full appearance-none rounded-2xl border border-[#DCEAD9] bg-[#FAFCF8] pl-11 pr-8 py-2.5 text-xs font-semibold text-[#17251B] focus:border-[#237A43] focus:bg-white focus:outline-none cursor-pointer"
+              >
+                <option value="all">{t('agriCatalogue.allPrices')}</option>
+                <option value="under-300">{t('agriCatalogue.priceUnder300')}</option>
+                <option value="300-800">{t('agriCatalogue.price300to800')}</option>
+                <option value="800-1500">{t('agriCatalogue.price800to1500')}</option>
+                <option value="above-1500">{t('agriCatalogue.priceAbove1500')}</option>
+              </select>
+            </div>
+
+            <div className="relative">
+              <PackageCheck className="h-4 w-4 text-[#237A43] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <select
+                value={activePackSize}
+                onChange={(e) => setFilterField('packSize', e.target.value as PackSizeFilter)}
+                aria-label={t('agriCatalogue.allSizes')}
+                className="w-full appearance-none rounded-2xl border border-[#DCEAD9] bg-[#FAFCF8] pl-11 pr-8 py-2.5 text-xs font-semibold text-[#17251B] focus:border-[#237A43] focus:bg-white focus:outline-none cursor-pointer"
+              >
+                <option value="all">{t('agriCatalogue.allSizes')}</option>
+                <option value="small">{t('agriCatalogue.sizeSmall')}</option>
+                <option value="medium">{t('agriCatalogue.sizeMedium')}</option>
+                <option value="large">{t('agriCatalogue.sizeLarge')}</option>
+              </select>
+            </div>
+
+            <div className="relative">
+              <ArrowUpDown className="h-4 w-4 text-[#237A43] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <select
+                value={activeSortBy}
+                onChange={(e) => setFilterField('sortBy', e.target.value as ProductSortOption)}
+                aria-label={t('agriCatalogue.sortDefault')}
+                className="w-full appearance-none rounded-2xl border border-[#DCEAD9] bg-[#FAFCF8] pl-11 pr-8 py-2.5 text-xs font-semibold text-[#17251B] focus:border-[#237A43] focus:bg-white focus:outline-none cursor-pointer"
+              >
+                <option value="default">{t('agriCatalogue.sortDefault')}</option>
+                <option value="price-asc">{t('agriCatalogue.sortPriceAsc')}</option>
+                <option value="price-desc">{t('agriCatalogue.sortPriceDesc')}</option>
+                <option value="name-asc">{t('agriCatalogue.sortNameAsc')}</option>
+                <option value="name-desc">{t('agriCatalogue.sortNameDesc')}</option>
+              </select>
+            </div>
+          </div>
+
           {/* Row 3: A-Z Alphabetical Filter */}
           <div className="pt-2 border-t border-[#EFF5EE]">
             <div className="flex flex-wrap items-center gap-1.5">
@@ -440,10 +619,14 @@ export const AgriSectionPage: React.FC<AgriSectionPageProps> = ({ sectionId }) =
           </div>
         </div>
 
-        {/* Generic Image Notice */}
-        <div className="mt-5 flex items-center gap-2 text-xs text-[#68766B] px-1">
-          <Info className="h-4 w-4 text-[#237A43] shrink-0" />
-          <span>{t('agriCatalogue.genericImageNotice')}</span>
+        {/* Price & Reference Notice */}
+        <div className="mt-5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 rounded-2xl bg-[#FAF8F3] border border-[#E5E5E5] px-4 py-2.5 text-xs text-[#4F4F4F]">
+          <div className="flex items-center gap-2">
+            <Info className="h-4 w-4 text-[#056035] shrink-0" />
+            <span>{pick(PRICE_ESTIMATE_NOTICE)}</span>
+          </div>
+          <span className="hidden sm:inline text-[#D0D0D0]">|</span>
+          <span className="text-[#68766B]">{t('agriCatalogue.genericImageNotice')}</span>
         </div>
 
         {/* Product Grid */}

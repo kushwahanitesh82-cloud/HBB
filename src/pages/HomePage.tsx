@@ -13,7 +13,6 @@ import {
   Droplets,
   FlaskConical,
   Leaf,
-  MessageCircle,
   PackageCheck,
   ShieldCheck,
   Sparkles,
@@ -27,12 +26,10 @@ import { ProductCard } from '../components/ProductCard';
 import { Reveal } from '../components/Reveal';
 import { CropVisualIcon } from '../components/VisualBadges';
 import { useAppData } from '../context/AppDataContext';
-import { useWhatsApp } from '../context/WhatsAppContext';
 import { useLang } from '../hooks/useLang';
 
 export const HomePage: React.FC = () => {
   const { state } = useAppData();
-  const { openProductEnquiry } = useWhatsApp();
   const { t, pick, lang } = useLang();
 
   const [seasonalTab, setSeasonalTab] = useState<
@@ -279,19 +276,9 @@ export const HomePage: React.FC = () => {
             <span>{t('home.heroBadge')}</span>
           </div>
 
-          {lang === 'hi' ? (
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-[64px] font-extrabold tracking-tight text-[#2B2B2B] leading-[1.14] max-w-4xl mx-auto">
-              <span className="text-[#F59E0B]">खेती</span> की हर जरूरत, अब{' '}
-              <span className="text-[#056035]">एक ही</span>{' '}
-              <span className="text-[#F59E0B]">जगह</span>
-            </h1>
-          ) : (
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-[64px] font-extrabold tracking-tight text-[#2B2B2B] leading-[1.1] max-w-4xl mx-auto">
-              <span className="text-[#F59E0B]">Everything</span> Your Farm Needs,{' '}
-              <span className="text-[#056035]">All in One</span>{' '}
-              <span className="text-[#F59E0B]">Place.</span>
-            </h1>
-          )}
+          <h1 className="font-display text-4xl sm:text-5xl lg:text-[62px] font-extrabold tracking-tight text-[#2B2B2B] leading-[1.14] max-w-4xl mx-auto">
+            {t('home.heroTitle')}
+          </h1>
 
           <p className="mt-5 text-base sm:text-xl text-[#4F4F4F] max-w-2xl mx-auto leading-relaxed">
             {t('home.heroSubtitle')}
@@ -309,19 +296,20 @@ export const HomePage: React.FC = () => {
             </div>
           </div>
 
-          {/* Dual Pill CTA Row matching FarmX hover lift & scale */}
+          {/* Dual Pill CTA Row */}
           <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
             <Link
-              to="/crops"
-              className="inline-flex h-14 items-center gap-2.5 rounded-full bg-[#056035] px-9 text-base font-bold text-white border-[3px] border-white/25 shadow-xl shadow-[#056035]/25 hover:bg-[#044a29] hover:scale-105 hover:-translate-y-0.5 transition-all duration-300"
-            >
-              <span>{t('home.heroCtaGuides')}</span>
-            </Link>
-            <Link
-              to="/seeds"
-              className="inline-flex h-14 items-center gap-2 rounded-full px-7 text-base font-bold text-[#2B2B2B] hover:bg-black/5 hover:text-[#056035] transition-all duration-300"
+              to="/products"
+              className="inline-flex h-14 items-center gap-2.5 rounded-full bg-[#056035] px-9 text-base font-bold text-white border-[3px] border-white/25 shadow-xl shadow-[#056035]/25 hover:bg-[#064B2E] hover:scale-105 hover:-translate-y-0.5 transition-all duration-300"
             >
               <span>{t('home.heroCtaSeeds')}</span>
+              <ArrowRight className="h-5 w-5" />
+            </Link>
+            <Link
+              to="/crops"
+              className="inline-flex h-14 items-center gap-2 rounded-full border border-[#DCEAD9] bg-white px-7 text-base font-bold text-[#2B2B2B] hover:border-[#056035] hover:text-[#056035] transition-all duration-300"
+            >
+              <span>{t('home.heroCtaGuides')}</span>
               <ChevronRight className="h-5 w-5" />
             </Link>
           </div>
@@ -344,14 +332,13 @@ export const HomePage: React.FC = () => {
                     {t('home.heroTrust1')} • {t('home.heroTrust2')}
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => openProductEnquiry(pick(state.settings.brandName))}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-bold text-[#056035] hover:bg-[#A3E635] hover:text-[#021A15] transition-colors cursor-pointer"
+                <Link
+                  to="/products"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-bold text-[#056035] hover:bg-[#A3E635] hover:text-[#021A15] transition-colors"
                 >
-                  <MessageCircle className="h-3.5 w-3.5" />
-                  <span>{t('nav.whatsappCta')}</span>
-                </button>
+                  <span>{t('home.heroCtaSeeds')}</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
               </div>
             </div>
           </div>
@@ -454,65 +441,154 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* SECTION 2B – 10-SECTION AGRICULTURAL INPUTS & CROP PROTECTION CATALOGUE */}
+      {/* SECTION 2B – 8 MAIN PRODUCT CATEGORIES + ALL 10 INPUT SECTIONS */}
       <section className="bg-[#FAF8F3] py-16 border-b border-[#ECECEC]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <Reveal>
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div>
-                <div className="inline-flex items-center gap-2 rounded-full bg-[#EAF5E9] px-3.5 py-1 text-xs font-bold text-[#056035]">
-                  <FlaskConical className="h-3.5 w-3.5 text-[#237A43]" />
+                <div className="inline-flex items-center gap-2 rounded-full bg-[#EAF5ED] px-3.5 py-1 text-xs font-bold text-[#056035]">
+                  <FlaskConical className="h-3.5 w-3.5 text-[#056035]" />
                   <span>{t('agriCatalogue.allSectionsTitle')}</span>
                 </div>
                 <h2 className="mt-3 font-display text-2xl sm:text-3xl font-extrabold text-[#17251B]">
                   {lang === 'hi'
-                    ? 'खाद, कीटनाशक, फफूंदनाशक एवं कृषि इनपुट कैटलॉग'
-                    : 'Fertilizers, Insecticides, Fungicides & Crop Input Sections'}
+                    ? 'प्रमुख उत्पाद श्रेणियाँ (बीज, उर्वरक एवं फसल सुरक्षा)'
+                    : 'Featured Agricultural Product Categories'}
                 </h2>
               </div>
               <Link
-                to="/fertilizers"
-                className="inline-flex items-center gap-2 rounded-full bg-[#056035] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#164B30] transition-colors shrink-0"
+                to="/products"
+                className="inline-flex items-center gap-2 rounded-full bg-[#056035] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#064B2E] transition-colors shrink-0"
               >
-                <span>{t('common.exploreMore')}</span>
+                <span>{t('home.viewAllProducts')}</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
           </Reveal>
 
-          <div className="mt-8 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-            {AGRI_SECTIONS_META.map((sec, idx) => {
-              const count = getProductsBySection(sec.id, state.customAgriProducts || []).length;
-              return (
-                <Reveal key={sec.id} delayMs={(idx % 5) * 35}>
-                  <Link
-                    to={sec.route}
-                    className="group flex flex-col overflow-hidden rounded-3xl border border-[#DCEAD9] bg-white p-2 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-[#237A43] hover:shadow-lg h-full"
-                  >
-                    <div className="h-24 overflow-hidden rounded-2xl bg-[#EAF5E9] relative">
-                      <img
-                        src={sec.bannerImage}
-                        alt={pick(sec.name)}
-                        className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500"
-                        loading="lazy"
-                      />
-                      <span className="absolute right-2 top-2 rounded-full bg-[#164B30]/90 px-2.5 py-0.5 text-[10px] font-extrabold text-[#EABF45]">
-                        {count}
-                      </span>
-                    </div>
-                    <div className="p-2.5 pt-3 flex-1 flex flex-col justify-between">
-                      <h3 className="font-display text-sm font-extrabold text-[#17251B] group-hover:text-[#237A43] transition-colors leading-snug">
-                        {pick(sec.shortName)}
+          {/* Primary 8 Product Categories Grid per Master Prompt */}
+          <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {[
+              {
+                to: '/seeds',
+                img: '/images/real/seeds-showcase.jpg',
+                name: lang === 'hi' ? 'उन्नत बीज' : 'Seeds',
+                desc: lang === 'hi'
+                  ? 'अनाज, दलहन, तिलहन, सब्जी और फल के A–Z प्रमाणित बीज।'
+                  : 'Complete A–Z cereals, pulses, oilseeds, vegetables & fruit seeds.',
+              },
+              {
+                to: '/fertilizers',
+                img: '/images/real/soil-fertilizer.jpg',
+                name: lang === 'hi' ? 'उर्वरक (खाद)' : 'Fertilizers',
+                desc: lang === 'hi'
+                  ? 'यूरिया, डीएपी, एनपीके और सूक्ष्म पोषक तत्वों की जानकारी।'
+                  : 'Urea, DAP, NPK grades, soil nutrients & balanced dose charts.',
+              },
+              {
+                to: '/insecticides',
+                img: '/images/banners/insecticides.webp',
+                name: lang === 'hi' ? 'कीटनाशक दवाइयाँ' : 'Insecticides',
+                desc: lang === 'hi'
+                  ? 'रस चूसक और इल्ली कीटों की रोकथाम हेतु लेबल-स्वीकृत विकल्प।'
+                  : 'Label-approved control solutions for sucking pests & borers.',
+              },
+              {
+                to: '/fungicides',
+                img: '/images/banners/fungicides.webp',
+                name: lang === 'hi' ? 'फफूंदनाशक दवाइयाँ' : 'Fungicides',
+                desc: lang === 'hi'
+                  ? 'रतुआ, झुलसा और चूर्णिल आसिता जैसे फफूंद रोगों से बचाव।'
+                  : 'Protect against rust, blight, mildew & soil-borne fungi.',
+              },
+              {
+                to: '/herbicides',
+                img: '/images/banners/herbicides.webp',
+                name: lang === 'hi' ? 'खरपतवारनाशक' : 'Herbicides',
+                desc: lang === 'hi'
+                  ? 'प्री-इमर्जेंस व पोस्ट-इमर्जेंस सुरक्षित खरपतवार नियंत्रण।'
+                  : 'Pre- & post-emergence selective and non-selective weed control.',
+              },
+              {
+                to: '/organic',
+                img: '/images/real/organic-farming.jpg',
+                name: lang === 'hi' ? 'जैविक उत्पाद' : 'Organic Products',
+                desc: lang === 'hi'
+                  ? 'जीवामृत, वर्मीकम्पोस्ट, नीम खली व प्राकृतिक खेती ज्ञान।'
+                  : 'Jeevamrit, vermicompost, neem cake & natural farm practices.',
+              },
+              {
+                to: '/biofertilizers',
+                img: '/images/banners/biopesticides.webp',
+                name: lang === 'hi' ? 'जैव उर्वरक' : 'Bio Fertilizers',
+                desc: lang === 'hi'
+                  ? 'राइजोबियम, पीएसबी, एजोटोबैक्टर व माइकोराइजा उत्पाद।'
+                  : 'Rhizobium, PSB, Azotobacter, KMB & Mycorrhiza formulations.',
+              },
+              {
+                to: '/pgr',
+                img: '/images/banners/pgr.webp',
+                name: lang === 'hi' ? 'पौध वृद्धि नियंत्रक (PGR)' : 'Plant Growth Regulators',
+                desc: lang === 'hi'
+                  ? 'फूल, फल विकास एवं तनाव सहनशीलता बढ़ाने वाले ग्रोथ रेगुलेटर।'
+                  : 'Gibberellic acid, seaweed extract & flowering growth enhancers.',
+              },
+            ].map((cat, idx) => (
+              <Reveal key={cat.to} delayMs={(idx % 4) * 35}>
+                <Link
+                  to={cat.to}
+                  className="group flex flex-col overflow-hidden rounded-3xl border border-[#DCEAD9] bg-white p-2.5 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-[#056035] hover:shadow-lg h-full"
+                >
+                  <div className="h-32 overflow-hidden rounded-2xl bg-[#EAF5ED]">
+                    <img
+                      src={cat.img}
+                      alt={cat.name}
+                      className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div className="p-3 flex-1 flex flex-col justify-between">
+                    <div>
+                      <h3 className="font-display text-base font-extrabold text-[#17251B] group-hover:text-[#056035] transition-colors">
+                        {cat.name}
                       </h3>
-                      <div className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-[#237A43]">
-                        <span>{t('common.viewDetails')}</span>
-                        <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
-                      </div>
+                      <p className="mt-1 text-xs text-[#4F4F4F] leading-relaxed line-clamp-2">
+                        {cat.desc}
+                      </p>
                     </div>
+                    <div className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-[#056035]">
+                      <span>{t('common.exploreMore')}</span>
+                      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                    </div>
+                  </div>
+                </Link>
+              </Reveal>
+            ))}
+          </div>
+
+          {/* All 10 Specialized Agro Input Sections Quick Bar */}
+          <div className="mt-8 rounded-3xl border border-[#DCEAD9] bg-white p-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-extrabold text-[#056035] mr-2">
+                {lang === 'hi' ? 'सभी कृषि श्रेणियाँ:' : 'All 10 Input Sections:'}
+              </span>
+              {AGRI_SECTIONS_META.map((sec) => {
+                const count = getProductsBySection(sec.id, state.customAgriProducts || []).length;
+                return (
+                  <Link
+                    key={sec.id}
+                    to={sec.route}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#DCEAD9] bg-[#FAF8F3] px-3 py-1.5 text-xs font-bold text-[#17251B] hover:border-[#056035] hover:bg-[#EAF5ED] hover:text-[#056035] transition-colors"
+                  >
+                    <span>{pick(sec.shortName)}</span>
+                    <span className="rounded-full bg-[#056035] px-1.5 py-0.5 text-[10px] text-white">
+                      {count}
+                    </span>
                   </Link>
-                </Reveal>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
         </div>
       </section>
@@ -655,7 +731,7 @@ export const HomePage: React.FC = () => {
               <div className="flex-1 group rounded-[2rem] bg-[#222222] p-7 sm:p-8 text-white transition-all flex flex-col sm:flex-row items-center justify-between gap-6">
                 <div className="space-y-3">
                   <div className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 group-hover:scale-110 transition-transform duration-500">
-                    <MessageCircle className="h-5 w-5 text-[#A3E635]" />
+                    <ShieldCheck className="h-5 w-5 text-[#A3E635]" />
                   </div>
                   <h3 className="font-display text-xl sm:text-2xl font-extrabold">
                     {t('home.whyItems.w6Title')} & {t('home.whyItems.w3Title')}
@@ -663,14 +739,13 @@ export const HomePage: React.FC = () => {
                   <p className="text-xs sm:text-sm text-white/80 leading-relaxed">
                     {t('home.whyItems.w6Desc')} {t('home.whyItems.w3Desc')}
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => openProductEnquiry(pick(state.settings.brandName))}
-                    className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#A3E635] cursor-pointer"
+                  <Link
+                    to="/diseases"
+                    className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#A3E635]"
                   >
-                    <span>{t('nav.whatsappCta')}</span>
+                    <span>{t('nav.diseases')}</span>
                     <ArrowUpRight className="h-4 w-4 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
-                  </button>
+                  </Link>
                 </div>
                 <div className="w-full sm:w-44 h-36 overflow-hidden rounded-2xl border-4 border-white/10 shrink-0">
                   <img
@@ -805,8 +880,8 @@ export const HomePage: React.FC = () => {
                 </p>
               </div>
               <Link
-                to="/seeds"
-                className="inline-flex items-center gap-2 rounded-full bg-[#056035] px-6 py-3 text-xs font-bold text-white shadow-md shadow-[#056035]/20 hover:bg-[#044a29] hover:scale-105 transition-all shrink-0"
+                to="/products"
+                className="inline-flex items-center gap-2 rounded-full bg-[#056035] px-6 py-3 text-xs font-bold text-white shadow-md shadow-[#056035]/20 hover:bg-[#064B2E] hover:scale-105 transition-all shrink-0"
               >
                 <span>{t('home.viewAllProducts')}</span>
                 <ArrowRight className="h-4 w-4" />
@@ -1070,14 +1145,13 @@ export const HomePage: React.FC = () => {
                     <span className="text-xs font-bold text-[#4F4F4F]">
                       {lang === 'hi' ? 'क्या आपके मन में कोई और सवाल है?' : 'Still have questions?'}
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => openProductEnquiry(pick(activeFaq.question))}
-                      className="inline-flex items-center justify-center gap-2 rounded-full bg-[#222222] px-6 py-3 text-xs font-bold text-white hover:bg-[#056035] hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 cursor-pointer"
+                    <Link
+                      to="/contact"
+                      className="inline-flex items-center justify-center gap-2 rounded-full bg-[#056035] px-6 py-3 text-xs font-bold text-white hover:bg-[#064B2E] hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300"
                     >
-                      <MessageCircle className="h-4 w-4 text-[#A3E635]" />
-                      <span>{t('nav.whatsappCta')}</span>
-                    </button>
+                      <span>{t('nav.contact')}</span>
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
                   </div>
                 </div>
               </div>
@@ -1146,14 +1220,13 @@ export const HomePage: React.FC = () => {
                 <span>{t('home.finalCtaGuides')}</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
-              <button
-                type="button"
-                onClick={() => openProductEnquiry(pick(state.settings.brandName))}
-                className="inline-flex h-14 items-center gap-2 rounded-full border border-white/30 bg-white/10 px-8 text-sm font-bold text-white backdrop-blur-sm hover:bg-white/20 hover:scale-105 active:scale-95 transition-all cursor-pointer"
+              <Link
+                to="/products"
+                className="inline-flex h-14 items-center gap-2 rounded-full border border-white/30 bg-white/10 px-8 text-sm font-bold text-white backdrop-blur-sm hover:bg-white/20 hover:scale-105 active:scale-95 transition-all"
               >
-                <MessageCircle className="h-4 w-4 text-[#A3E635]" />
-                <span>{t('home.finalCtaWhatsapp')}</span>
-              </button>
+                <span>{t('home.heroCtaSeeds')}</span>
+                <ArrowRight className="h-4 w-4 text-[#A3E635]" />
+              </Link>
             </div>
           </div>
         </div>

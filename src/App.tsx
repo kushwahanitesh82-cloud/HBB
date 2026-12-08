@@ -23,7 +23,7 @@ const CalendarPage = lazy(() => import('./pages/CalendarPage').then((m) => ({ de
 const AboutPage = lazy(() => import('./pages/AboutContactLegalPages').then((m) => ({ default: m.AboutPage })));
 const ContactPage = lazy(() => import('./pages/AboutContactLegalPages').then((m) => ({ default: m.ContactPage })));
 const LegalPage = lazy(() => import('./pages/AboutContactLegalPages').then((m) => ({ default: m.LegalPage })));
-const AdminPage = lazy(() => import('./pages/AdminPage').then((m) => ({ default: m.AdminPage })));
+const CataloguePage = lazy(() => import('./pages/CataloguePage').then((m) => ({ default: m.CataloguePage })));
 
 const ScrollAndSeoManager: React.FC = () => {
   const { pathname, hash, search } = useLocation();
@@ -72,15 +72,18 @@ const AppShell: React.FC = () => {
         <Suspense fallback={<PageLoader />}>
           <Routes>
             <Route path="/" element={<HomePage />} />
+            <Route path="/products" element={<CataloguePage />} />
             <Route path="/seeds" element={<SeedsPage />} />
             <Route path="/seeds/:slug" element={<SeedDetailPage />} />
             <Route path="/crops" element={<CropsListPage />} />
             <Route path="/crops/:slug" element={<CropDetailPage />} />
             <Route path="/fertilizers" element={<AgriSectionPage sectionId="fertilizers" />} />
+            <Route path="/biofertilizers" element={<AgriSectionPage sectionId="fertilizers" />} />
             <Route path="/insecticides" element={<AgriSectionPage sectionId="insecticides" />} />
             <Route path="/fungicides" element={<AgriSectionPage sectionId="fungicides" />} />
             <Route path="/herbicides" element={<AgriSectionPage sectionId="herbicides" />} />
             <Route path="/pgr" element={<AgriSectionPage sectionId="pgr" />} />
+            <Route path="/plant-growth-regulators" element={<AgriSectionPage sectionId="pgr" />} />
             <Route path="/micronutrients" element={<AgriSectionPage sectionId="micronutrients" />} />
             <Route path="/biopesticides" element={<AgriSectionPage sectionId="biopesticides" />} />
             <Route path="/soil-conditioners" element={<AgriSectionPage sectionId="soil-conditioners" />} />
@@ -89,14 +92,15 @@ const AppShell: React.FC = () => {
             <Route path="/product/:slug" element={<AgriProductDetailPage />} />
             <Route path="/medicines" element={<MedicinesPage />} />
             <Route path="/diseases" element={<DiseasesPage />} />
+            <Route path="/diseases/:slug" element={<DiseasesPage />} />
             <Route path="/organic" element={<OrganicPage />} />
+            <Route path="/organic/:slug" element={<OrganicPage />} />
             <Route path="/tips" element={<TipsPage />} />
             <Route path="/calendar" element={<CalendarPage />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/privacy" element={<LegalPage mode="privacy" />} />
             <Route path="/terms" element={<LegalPage mode="terms" />} />
-            <Route path="/admin" element={<AdminPage />} />
             <Route path="*" element={<HomePage />} />
           </Routes>
         </Suspense>

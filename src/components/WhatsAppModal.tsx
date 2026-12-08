@@ -65,12 +65,12 @@ export const WhatsAppModal: React.FC = () => {
 
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
           <Link
-            to="/admin"
+            to="/about"
             onClick={closeEnquiry}
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#237A43] hover:underline"
           >
             <Settings className="h-3.5 w-3.5" />
-            <span>{t('nav.admin')}</span>
+            <span>{t('nav.about')}</span>
           </Link>
 
           <div className="flex items-center gap-2">

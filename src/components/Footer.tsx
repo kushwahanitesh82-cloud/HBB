@@ -89,19 +89,13 @@ export const Footer: React.FC = () => {
               {t('footer.knowledgeLinks')}
             </h4>
             <ul className="mt-4 space-y-2.5 text-sm text-white/80">
+              <li><Link to="/products" className="hover:text-[#A3E635] transition-colors">{t('agriCatalogue.allSectionsTitle')}</Link></li>
               <li><Link to="/diseases" className="hover:text-[#A3E635] transition-colors">{t('nav.diseases')}</Link></li>
               <li><Link to="/organic" className="hover:text-[#A3E635] transition-colors">{t('nav.organic')}</Link></li>
               <li><Link to="/tips" className="hover:text-[#A3E635] transition-colors">{t('nav.tips')}</Link></li>
+              <li><Link to="/about" className="hover:text-[#A3E635] transition-colors">{t('nav.about')}</Link></li>
               <li><Link to="/privacy" className="hover:text-[#A3E635] transition-colors">{t('footer.privacy')}</Link></li>
               <li><Link to="/terms" className="hover:text-[#A3E635] transition-colors">{t('footer.terms')}</Link></li>
-              <li>
-                <Link to="/admin" className="inline-flex items-center gap-1.5 hover:text-[#A3E635] transition-colors">
-                  <span>{t('nav.admin')}</span>
-                  <span className="rounded-full bg-[#056035] px-2 py-0.5 text-[10px] font-bold text-[#A3E635]">
-                    CMS
-                  </span>
-                </Link>
-              </li>
             </ul>
           </div>
         </div>

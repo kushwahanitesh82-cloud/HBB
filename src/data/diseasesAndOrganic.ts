@@ -616,9 +616,154 @@ export const DEFAULT_DISEASES: DiseaseItem[] = [
       en: 'Rely on KVK-advised labeled seed treatment and early roguing.',
     },
   },
+  {
+    id: 'dis-pest-aphids',
+    slug: 'aphids',
+    name: { hi: 'माहू / चेंपा (Aphids)', en: 'Aphids (Chempa / Mahu)' },
+    affectedCrop: { hi: 'सरसों, गेहूँ, कपास, चना, टमाटर, मिर्च व सब्जियाँ', en: 'Mustard, Wheat, Cotton, Chickpea, Tomato, Chilli & Vegetables' },
+    cropSlug: 'mustard',
+    type: 'pest',
+    visualPattern: 'curl',
+    symptoms: {
+      hi: 'कोमल तनों, पत्तियों की निचली सतह और फूलों के गुच्छों पर हरे, पीले या काले छोटे कीटों के झुंड रस चूसते हैं; चिपचिपा मधुस्राव (Honeydew) व काली कालिख (Sooty mold) तथा पत्तियों का मुड़ना दिखता है।',
+      en: 'Dense colonies of small green, yellow, or black soft-bodied insects sucking sap on tender shoots, leaf undersides, and flower racemes; causes leaf curling, sticky honeydew, and black sooty mold.',
+    },
+    possibleCauses: {
+      hi: 'लिपैफिस एरिसिमी, एफिस गॉसिपी व माइजस पर्सिकी; पछेती बुवाई, बदली व ठंडी हवाएँ तथा अतिरिक्त नाइट्रोजन खाद।',
+      en: 'Lipaphis erysimi, Aphis gossypii, and Myzus persicae thriving during late sowings, cloudy cool weather, and excessive nitrogen.',
+    },
+    preventionMethods: {
+      hi: ['समय पर बुवाई करें (जैसे सरसों अक्टूबर में)', 'पीले चिपचिपे ट्रैप (Yellow sticky traps) लगाएँ', 'लेडीबर्ड बीटल व सिरफिड मक्खी जैसे मित्र कीटों की रक्षा करें'],
+      en: ['Sow timely (avoid late mustard planting)', 'Install yellow sticky traps around field edges', 'Preserve natural predators like ladybird beetles and lacewings'],
+    },
+    integratedManagement: {
+      hi: 'शुरुआती प्रकोप केवल खेत के किनारों पर हो तो प्रभावित टहनियाँ तोड़कर नष्ट करें; संतुलित यूरिया का उपयोग करें।',
+      en: 'Clip border-row infested twigs early before spread; apply balanced N fertilization.',
+    },
+    verifiedTreatmentOptions: {
+      hi: 'आर्थिक क्षति स्तर (ETL) पार होने पर नीम तेल/एज़ाडिरैक्टिन या KVK द्वारा अनुशंसित फसल-लेबल प्रणालीगत कीटनाशी का सुरक्षित प्रयोग करें।',
+      en: 'Deploy neem-based IPM sprays early; only above ETL apply KVK-recommended crop-labeled systemic insecticides.',
+    },
+  },
+  {
+    id: 'dis-pest-whiteflies',
+    slug: 'whiteflies',
+    name: { hi: 'सफेद मक्खी (Whiteflies — Bemisia tabaci)', en: 'Whiteflies (Bemisia tabaci)' },
+    affectedCrop: { hi: 'कपास, टमाटर, मिर्च, भिंडी, सोयाबीन, मूँग व बैंगन', en: 'Cotton, Tomato, Chilli, Okra, Soybean, Moong & Brinjal' },
+    cropSlug: 'tomato',
+    type: 'pest',
+    visualPattern: 'curl',
+    symptoms: {
+      hi: 'पत्तियों के नीचे छोटे सफेद पंख वाले कीट जो पौधा हिलाने पर उड़ते हैं; पत्तियाँ पीली पड़कर मुड़ती हैं तथा लीफ कर्ल और पीला मोज़ेक वायरस तेजी से फैलता है।',
+      en: 'Tiny white winged flies on leaf undersides scattering when foliage is disturbed; causes sap depletion, sooty mold, and rapid spread of Leaf Curl & Yellow Mosaic viruses.',
+    },
+    possibleCauses: {
+      hi: 'बेमिसिया टैबेसी (Bemisia tabaci); गर्म व शुष्क मौसम, सिंथेटिक पायरेथ्रॉयड का बार-बार छिड़काव और आसपास खरपतवार।',
+      en: 'Hot dry spells, repeated pyrethroid sprays triggering resurgence, and alternate weed hosts.',
+    },
+    preventionMethods: {
+      hi: ['वायरस सहनशील किस्में व कीट-जाली नर्सरी अपनाएँ', 'पीले चिपचिपे कार्ड (Yellow sticky traps) लगाएँ', 'खेत के पास गाजरघास व मकोय जैसे खरपतवार नष्ट करें'],
+      en: ['Use tolerant hybrids and insect-net nurseries', 'Deploy yellow sticky traps (6–8/acre)', 'Keep bunds clean of alternate host weeds'],
+    },
+    integratedManagement: {
+      hi: 'प्रारंभिक अवस्था में नीम अर्क/एज़ाडिरैक्टिन या वर्टिसिलियम/ब्यूवेरिया जैविक छिड़काव को प्राथमिकता दें।',
+      en: 'Prioritize neem azadirachtin and entomopathogenic Verticillium/Beauveria before chemical sprays.',
+    },
+    verifiedTreatmentOptions: {
+      hi: 'गंभीर प्रकोप पर ही KVK सलाह से फसल-विशिष्ट अनुमोदित IGR या रस-चूसक कीटनाशी रोटेशन में उपयोग करें।',
+      en: 'Under severe infestation above ETL, follow KVK advice on rotating registered IGRs or label insecticides.',
+    },
+  },
+  {
+    id: 'dis-pest-stemborer',
+    slug: 'stem-borer',
+    name: { hi: 'तना छेदक कीट (Stem Borer)', en: 'Stem Borer (Paddy, Maize & Sugarcane)' },
+    affectedCrop: { hi: 'धान, गन्ना, मक्का एवं ज्वार', en: 'Paddy, Sugarcane, Maize & Sorghum' },
+    cropSlug: 'rice',
+    type: 'pest',
+    visualPattern: 'armyworm',
+    symptoms: {
+      hi: 'वानस्पतिक अवस्था में बीच की गाभा/गोभ सूखकर आसानी से खिंच जाती है (Dead Heart); धान में बाली निकलने पर सफेद खाली बाली (White Ear) दिखती है।',
+      en: 'Central shoot dries up cleanly ("Dead Heart") during vegetative stage; panicles emerge white and empty ("White Ear") at reproductive stage in paddy.',
+    },
+    possibleCauses: {
+      hi: 'सिर्पोफैगा इन्सर्टुलस (धान पीला तना छेदक) व काइलो पार्टेलस (मक्का/गन्ना); ठूँठों में जीवित सुंडियाँ व उच्च नाइट्रोजन।',
+      en: 'Scirpophaga incertulas / Chilo spp. surviving in crop stubbles and multiplying under lush nitrogen canopies.',
+    },
+    preventionMethods: {
+      hi: ['धान में रोपाई से पहले पौध की ऊपर की नोक (अंडा समूह सहित) हल्की काटकर रोपें', 'फेरोमोन ट्रैप लगाएँ व कटाई के बाद ठूँठ नष्ट करें', 'नाइट्रोजन का संतुलित प्रयोग करें'],
+      en: ['Clip seedling leaf tips carrying egg masses before paddy transplanting', 'Use pheromone traps and plough under stubbles after harvest', 'Avoid excess urea'],
+    },
+    integratedManagement: {
+      hi: 'अंडा परजीवी ट्राइकोग्रामा कार्ड (Trichocards) छोड़ना और मेड़ों पर पक्षी बैठने के खूँटे लगाना प्रभावी IPM है।',
+      en: 'Release Trichogramma egg parasitoids and erect bird perches as proven IPM practices.',
+    },
+    verifiedTreatmentOptions: {
+      hi: 'आर्थिक क्षति सीमा (जैसे 5% डेड हार्ट) पार होने पर KVK की पुष्टि अनुसार फसल-लेबल कीटनाशी प्रयोग करें।',
+      en: 'Apply crop-labeled insecticides only when ETL is breached, strictly under KVK guidance.',
+    },
+  },
+  {
+    id: 'dis-pest-termites',
+    slug: 'termites',
+    name: { hi: 'दीमक (Termites / White Ants)', en: 'Termites (Soil & Root Pest)' },
+    affectedCrop: { hi: 'गेहूँ, गन्ना, मूँगफली, चना, मक्का व फल वृक्ष', en: 'Wheat, Sugarcane, Groundnut, Chickpea, Maize & Orchards' },
+    cropSlug: 'wheat',
+    type: 'pest',
+    visualPattern: 'rot',
+    symptoms: {
+      hi: 'पौधे अचानक सूखकर मुरझाते हैं और हल्का खींचने पर बिना जड़ के ऊपर आ जाते हैं; तने या गन्ने के टुकड़ों के अंदर मिट्टी भरी खोखली सुरंगें दिखती हैं।',
+      en: 'Patches of plants wilt and pull out easily showing hollow soil-packed stems/roots; mud galleries visible on bark and sugarcane setts.',
+    },
+    possibleCauses: {
+      hi: 'ओडोन्टोटर्मीस व माइक्रोटर्मीस प्रजातियाँ; हल्की रेतीली कम-नमी मिट्टी और अधकच्ची (बिना सड़ी) गोबर खाद का प्रयोग।',
+      en: 'Odontotermes / Microtermes thriving in dry sandy loams and fields with undecomposed manure or crop wood debris.',
+    },
+    preventionMethods: {
+      hi: ['सदैव पूरी तरह सड़ी हुई गोबर खाद ही खेत में डालें', 'गहरी ग्रीष्मकालीन जुताई करें और दीमक की बांबी नष्ट करें', 'बारानी व रेतीली जमीन में समय पर हल्की सिंचाई दें'],
+      en: ['Apply ONLY well-decomposed manure (never raw fresh dung)', 'Practice deep summer ploughing and destroy nearby mounds', 'Ensure timely irrigation in sandy soils'],
+    },
+    integratedManagement: {
+      hi: 'नीम खली का मिट्टी में समावेश और मेटाराइजियम एनिसोप्लिए जैसे जैव-कारक दीमक दबाव घटाने में मददगार हैं।',
+      en: 'Incorporate Neem Cake and Metarhizium anisopliae biological formulations where suitable.',
+    },
+    verifiedTreatmentOptions: {
+      hi: 'दीमक प्रवण खेतों में बुवाई पूर्व KVK द्वारा अनुशंसित पंजीकृत बीज उपचार अथवा अनुमोदित मिट्टी प्रबंधन का पालन करें।',
+      en: 'In endemic belts, follow KVK advice on registered pre-sowing seed dressings or labeled soil management.',
+    },
+  },
 ];
 
 export const DEFAULT_ORGANIC_TOPICS: OrganicTopic[] = [
+  {
+    id: 'org-intro',
+    slug: 'organic-farming-introduction',
+    title: { hi: 'जैविक खेती परिचय एवं सिद्धांत (Organic Farming Introduction)', en: 'Introduction & Principles of Organic Farming' },
+    summary: {
+      hi: 'सिंथेटिक रसायनों पर निर्भरता कम कर जीवंत मिट्टी, प्राकृतिक पोषण चक्र, फसल विविधता और जैविक सुरक्षा द्वारा टिकाऊ कृषि प्रणाली।',
+      en: 'Ecological farming system minimizing synthetic inputs in favor of living soil biology, natural nutrient cycling, and biodiversity.',
+    },
+    preparationMethod: {
+      hi: [
+        'पहले वर्ष से ही एक साथ रासायनिक खाद बंद करने के बजाय चरणबद्ध बदलाव (Conversion period 2–3 वर्ष) अपनाएँ।',
+        'खेत के चारों ओर जैविक बाड़ (Trap/border crops), कम्पोस्ट इकाई और गोवंश आधारित घोल तैयार करने की व्यवस्था करें।',
+        'फसल चक्र, हरी खाद, जीवामृत व प्रमाणित जैविक बीजों को प्राथमिकता दें।',
+      ],
+      en: [
+        'Adopt a planned 2–3 year soil-rebuilding transition rather than abrupt nutrient cutoff.',
+        'Establish on-farm composting pits, liquid manure drums, and biodiversity border strips.',
+        'Integrate crop rotation, green manures, biofertilizers, and botanical pest deterrence.',
+      ],
+    },
+    appropriateUses: {
+      hi: 'उच्च मूल्य सब्जियाँ, मसाले, दलहन, बासमती धान व घरेलू/निर्यात जैविक बाजार के लिए आदर्श।',
+      en: 'Ideal for high-value spices, pulses, vegetables, aromatic rice, and soil-restoration farms.',
+    },
+    limitations: {
+      hi: 'प्रारंभिक रूपांतरण के पहले 1–2 वर्षों में उपज थोड़ी कम रह सकती है; प्रमाणन (NPOP / PGS-India) हेतु रिकॉर्ड रखना आवश्यक है।',
+      en: 'Yields may dip slightly during the initial 1–2 conversion years; certification (PGS-India / NPOP) requires clean records.',
+    },
+  },
   {
     id: 'org-soil',
     slug: 'organic-soil-management',
@@ -900,6 +1045,35 @@ export const DEFAULT_ORGANIC_TOPICS: OrganicTopic[] = [
     limitations: {
       hi: 'नई तकनीकों (जैसे ड्रिप या ज़ीरो टिलेज) के लिए प्रारंभिक प्रशिक्षण व क्षेत्रीय अनुकूलन की जरूरत होती है।',
       en: 'Requires local adaptation and training via KVKs when adopting new machinery or micro-irrigation.',
+    },
+  },
+  {
+    id: 'org-inm',
+    slug: 'integrated-nutrient-management',
+    title: { hi: 'एकीकृत पोषक तत्व प्रबंधन (Integrated Nutrient Management - INM)', en: 'Integrated Nutrient Management (INM)' },
+    summary: {
+      hi: 'मिट्टी परीक्षण के आधार पर गोबर/वर्मीकम्पोस्ट खाद, जैव-उर्वरक (Rhizobium/PSB), हरी खाद और संतुलित उर्वरकों का समन्वित उपयोग।',
+      en: 'Soil-test guided synergy combining organic manures, green manuring, biofertilizers, and need-based mineral nutrients.',
+    },
+    preparationMethod: {
+      hi: [
+        'मृदा स्वास्थ्य कार्ड (SHC) के आधार पर मिट्टी के NPK व सूक्ष्म तत्व स्तर की जाँच कराएँ।',
+        'बुवाई से पूर्व 25–30% पोषण गोबर खाद/वर्मीकम्पोस्ट या हरी खाद से दें तथा बीजों को जैव-उर्वरकों से उपचारित करें।',
+        'शेष आवश्यकता के लिए फसल की क्रांतिक अवस्थाओं पर विभाजित उर्वरक व सूक्ष्म पोषक तत्व दें।',
+      ],
+      en: [
+        'Base nutrition plans strictly on Soil Health Card macro & micronutrient analysis.',
+        'Meet base organic carbon needs with compost, FYM, or green manures plus biofertilizers.',
+        'Supplement remaining crop demand in split stages timed to root uptake peaks.',
+      ],
+    },
+    appropriateUses: {
+      hi: 'लगातार अधिक उपज लेने वाली धान-गेहूँ, गन्ना, कपास और सब्जी फसलों में मिट्टी की सेहत बचाने हेतु सर्वश्रेष्ठ।',
+      en: 'Best balance for intensive cereal, sugarcane, cotton, and vegetable systems to sustain high yields and soil health.',
+    },
+    limitations: {
+      hi: 'प्रत्येक फसल चक्र में मिट्टी जांच और जैविक-खनिज अनुपात की सही योजना की आवश्यकता होती है।',
+      en: 'Requires periodic soil testing and timely availability of well-composted organic matter.',
     },
   },
 ];
